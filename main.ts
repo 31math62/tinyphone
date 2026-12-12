@@ -1,3 +1,16 @@
+enum RadioMessage {
+    _131 = 32205,
+    _147 = 36900,
+    _165 = 24233,
+    _175 = 52508,
+    message1 = 49434
+}
+radio.onReceivedMessage(RadioMessage._147, function () {
+    music.ringTone(330)
+})
+radio.onReceivedMessage(RadioMessage._175, function () {
+    music.ringTone(784)
+})
 input.onButtonPressed(Button.A, function () {
     if (select_screen == 0) {
         basic.showLeds(`
@@ -100,6 +113,9 @@ input.onButtonPressed(Button.A, function () {
         }
     }
 })
+radio.onReceivedMessage(RadioMessage._165, function () {
+    music.ringTone(440)
+})
 radio.onReceivedString(function (receivedString) {
     basic.showLeds(`
         # # # # #
@@ -113,6 +129,28 @@ radio.onReceivedString(function (receivedString) {
 // script to run the whole menu/console
 input.onButtonPressed(Button.B, function () {
     if (select_screen == 0) {
+        if (app == 0) {
+            select_screen = 1
+            basic.showString("Call")
+            basic.showIcon(IconNames.Rollerskate)
+            while (0 == 0) {
+                if (input.buttonIsPressed(Button.A)) {
+                    radio.sendMessage(RadioMessage._131)
+                }
+                if (input.buttonIsPressed(Button.AB)) {
+                    radio.sendMessage(RadioMessage._147)
+                }
+                if (input.buttonIsPressed(Button.B)) {
+                    radio.sendMessage(RadioMessage._165)
+                }
+                if (input.logoIsPressed()) {
+                    radio.sendMessage(RadioMessage._175)
+                }
+                if (input.isGesture(Gesture.Shake)) {
+                    radio.sendMessage(RadioMessage.message1)
+                }
+            }
+        }
         if (app == 1) {
             select_screen = 1
             basic.showString("messages")
@@ -277,19 +315,25 @@ input.onButtonPressed(Button.B, function () {
         }
     }
 })
+radio.onReceivedMessage(RadioMessage._131, function () {
+    music.ringTone(131)
+})
+radio.onReceivedMessage(RadioMessage.message1, function () {
+    music.play(music.stringPlayable("C5 B A G F E D C ", 300), music.PlaybackMode.UntilDone)
+})
 let sprite: game.LedSprite = null
 let hand = 0
 let select_screen = 0
 let app = 0
 let between_time = 0
 basic.showLeds(`
-    . . . . .
+    . . . # #
+    . . . # #
+    # # # # #
+    # # # # #
     . # . # .
-    # . # . #
-    # . # . #
-    # . # . #
     `)
 between_time = 1
-app = 1
+app = 0
 select_screen = 0
 record.setMicGain(record.AudioLevels.Medium)
